@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Tree 3D · Tree Studio 管理后台</title>
+  <link rel="stylesheet" href="./styles/admin.css" />
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- 1. 首次启动：免 .env 网页初始化管理员密码向导 -->
+  <main id="setup-view" class="login-backdrop" hidden>
+    <form id="setup-form" class="login-card">
+      <div class="brand-badge">✨ 首次启动 · SQLite 零配置向导</div>
+      <h1>初始化管理员密码</h1>
+      <p class="login-sub">密码将使用 scrypt 加密直接存入本地 SQLite 数据库，无需手动配置任何 .env 文件</p>
+
+      <div class="form-field">
+        <label class="field-label" for="setup-pwd-1">设置管理员密码（至少 4 位）</label>
+        <input
+          id="setup-pwd-1"
+          class="text-input"
+          type="password"
+          minlength="4"
+          placeholder="输入管理员登录密码"
+          required
+        />
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="setup-pwd-2">确认管理员密码</label>
+        <input
+          id="setup-pwd-2"
+          class="text-input"
+          type="password"
+          minlength="4"
+          placeholder="再次输入相同的密码"
+          required
+        />
+      </div>
+
+      <div id="setup-error" class="login-error" hidden></div>
+
+      <button id="setup-submit-btn" class="primary-btn full-width" type="submit">
+        完成初始化并进入后台
+      </button>
+    </form>
+  </main>
+
+  <!-- 2. 常规密码登录视图 -->
+  <main id="login-view" class="login-backdrop" hidden>
+    <form id="login-form" class="login-card">
+      <div class="brand-badge">🎄 Christmas Tree 3D · SQLite</div>
+      <h1>管理后台登录</h1>
+      <p class="login-sub">请输入管理员密码管理双面拍立得、主题色盘、专属链接与许愿回信</p>
+
+      <label class="field-label" for="password-input">管理员密码</label>
+      <input
+        id="password-input"
+        class="text-input"
+        type="password"
+        placeholder="输入管理员密码"
+        autocomplete="current-password"
+        required
+      />
+      <div id="login-error" class="login-error" hidden></div>
+
+      <button id="login-submit-btn" class="primary-btn full-width" type="submit">
+        进入工作台
+      </button>
+      <a class="back-home-link" href="./" target="_blank">↗ 查看前台默认圣诞树</a>
+    </form>
+  </main>
+
+  <!-- 3. 主管理工作台 -->
+  <div id="studio-view" class="studio-layout" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">🎄 Tree Studio</div>
+        <button id="new-scene-btn" class="ghost-btn small" type="button">+ 新建专属页</button>
+      </div>
+
+      <div class="sidebar-hint">SQLite 多树独立存储，每个专属链接拥有独立浏览统计与许愿回信箱</div>
+      <ul id="scene-list" class="scene-list"></ul>
+
+      <div class="sidebar-footer">
+        <button id="change-pwd-btn" class="ghost-btn full-width-sm" type="button">🔑 修改密码</button>
+        <button id="logout-btn" class="ghost-btn full-width-sm" type="button">退出登录</button>
+      </div>
+    </aside>
+
+    <section class="editor-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="heading-stats-row">
+            <h2 id="active-scene-heading">默认首页圣诞树</h2>
+            <span id="stat-views-pill" class="stat-pill">👀 0 次浏览</span>
+            <span id="stat-wishes-pill" class="stat-pill gold">🌠 0 条心愿回信</span>
+          </div>
+          <div class="share-url-bar">
+            <span class="share-tag">分享链接</span>
+            <code id="share-url-text">http://localhost:5173/</code>
+            <button id="copy-link-btn" class="mini-btn" type="button">复制链接</button>
+            <a id="preview-link-btn" class="mini-btn" href="./" target="_blank" rel="noopener">
+              打开预览 ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="delete-scene-btn" class="danger-btn" type="button" hidden>删除此页</button>
+          <button id="save-scene-btn" class="primary-btn" type="button">💾 保存并发布</button>
+        </div>
+      </header>
+
+      <div class="editor-scroll">
+        <!-- 模块一：双面拍立得照片管理 -->
+        <div class="panel-card">
+          <div class="panel-title-row">
+            <div>
+              <h3>📸 双面 3D 拍立得照片管理</h3>
+              <p class="panel-desc">正面展示高清照片与配文；访客捏合放大后点击相卡（或翻手腕）可 180° 翻到背面查看手写悄悄话与邮戳日期！</p>
+            </div>
+            <span id="photo-count-badge" class="count-pill">0 张照片</span>
+          </div>
+
+          <label id="dropzone" class="upload-dropzone">
+            <input id="photo-file-input" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" />
+            <div class="dropzone-icon">＋</div>
+            <div class="dropzone-title">点击选择照片，或将多张图片拖拽至此处上传</div>
+            <div id="upload-progress-text" class="dropzone-sub">单张最大 15MB · 支持同时编辑正面配文与背面私密手写悄悄话</div>
+          </label>
+
+          <div id="photo-grid" class="photo-grid"></div>
+        </div>
+
+        <!-- 模块二：主题色盘、贺卡文案与音乐配置 -->
+        <div class="panel-card">
+          <h3>🎨 高定光影色盘与贺卡文案</h3>
+          <p class="panel-desc">选择页面默认主题色盘，并定制右侧打字机浮现的收件人与祝福语</p>
+
+          <div class="form-field">
+            <label class="field-label">默认粒子光影主题</label>
+            <div id="theme-selector" class="theme-selector">
+              <label class="theme-option">
+                <input type="radio" name="themePreset" value="sakura" checked />
+                <span>🌸 樱花初雪</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="themePreset" value="champagne" />
+                <span>🥂 黑金香槟</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="themePreset" value="aurora" />
+                <span>🌌 极光冰蓝</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="themePreset" value="emerald" />
+                <span>🎄 复古松绿</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="field-title">后台备注名称（仅自己可见）</label>
+              <input id="field-title" class="text-input" type="text" placeholder="例如：圣诞首页 / 给小美的惊喜" />
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="field-page-title">浏览器网页标题</label>
+              <input id="field-page-title" class="text-input" type="text" placeholder="Merry Christmas · 专属浪漫圣诞树" />
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="field-headline">右侧花体主标题</label>
+              <input id="field-headline" class="text-input" type="text" placeholder="Merry Christmas" />
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="field-recipient">收件人称呼</label>
+              <input id="field-recipient" class="text-input" type="text" placeholder="TO: 亲爱的你" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="field-messages">祝福语正文（每行一段，建议 4 ~ 7 行）</label>
+            <textarea
+              id="field-messages"
+              class="textarea-input"
+              rows="5"
+              placeholder="圣诞快乐！&#10;但愿这个冬天，爱与好运同在……"
+            ></textarea>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="field-audio-url">背景音乐路径（内置实时节拍呼吸律动，支持上传自定义 MP3）</label>
+            <div class="audio-row">
+              <input
+                id="field-audio-url"
+                class="text-input"
+                type="text"
+                placeholder="./assets/audio/last-christmas.mp3"
+              />
+              <label class="ghost-btn upload-mp3-btn">
+                🎵 上传 MP3
+                <input id="audio-file-input" type="file" accept="audio/mpeg,.mp3" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="switches-grid">
+            <label class="switch-item">
+              <input id="opt-intro" type="checkbox" checked />
+              <span>播放礼盒星光螺旋开场动画</span>
+            </label>
+            <label class="switch-item">
+              <input id="opt-code" type="checkbox" checked />
+              <span>显示左上角 <code>noel.js</code> 代码面板</span>
+            </label>
+            <label class="switch-item">
+              <input id="opt-music" type="checkbox" checked />
+              <span>开启音乐与节拍呼吸光效</span>
+            </label>
+            <label class="switch-item">
+              <input id="opt-wishes" type="checkbox" checked />
+              <span>允许访客发射许愿流星挂上树</span>
+            </label>
+            <label class="switch-item">
+              <input id="opt-visitor-upload" type="checkbox" />
+              <span>显示底部「换图」试玩按钮</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 模块三：树梢许愿流星回信箱 -->
+        <div class="panel-card">
+          <div class="panel-title-row">
+            <div>
+              <h3>🌠 树梢许愿流星回信箱</h3>
+              <p class="panel-desc">收礼人在前台点击「许愿挂树」写下的每句心愿或回信，都会化作金色许愿星挂在树枝上并实时汇总在这里</p>
+            </div>
+            <button id="refresh-wishes-btn" class="ghost-btn small" type="button">↻ 刷新回信</button>
+          </div>
+
+          <div id="wishes-list" class="wishes-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 新建专属页弹窗 -->
+  <div id="create-modal" class="modal-mask" hidden>
+    <form id="create-scene-form" class="modal-card">
+      <h3>✨ 新建独立专属圣诞树</h3>
+      <p class="panel-desc">创建后生成独立访问链接（如 <code>/?id=alice</code>），拥有独立照片、浏览计数与许愿回信箱。</p>
+
+      <div class="form-field">
+        <label class="field-label" for="new-scene-title">备注名称</label>
+        <input id="new-scene-title" class="text-input" type="text" placeholder="例如：给 Alice 的圣诞礼物" required />
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="new-scene-id">自定义链接后缀（选填，字母/数字/横线，留空自动生成）</label>
+        <input id="new-scene-id" class="text-input" type="text" placeholder="例如：alice-2026" pattern="[a-zA-Z0-9_\-]*" />
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="new-scene-recipient">收件人称呼</label>
+        <input id="new-scene-recipient" class="text-input" type="text" placeholder="TO: Alice" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="cancel-create-btn" class="ghost-btn" type="button">取消</button>
+        <button class="primary-btn" type="submit">创建并编辑</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 在线修改密码弹窗 -->
+  <div id="password-modal" class="modal-mask" hidden>
+    <form id="change-pwd-form" class="modal-card">
+      <h3>🔑 修改管理员密码</h3>
+      <p class="panel-desc">新密码将加密更新至 SQLite 数据库，立即生效。</p>
+
+      <div class="form-field">
+        <label class="field-label" for="old-pwd-input">当前密码</label>
+        <input id="old-pwd-input" class="text-input" type="password" required />
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="new-pwd-input">新密码（至少 4 位）</label>
+        <input id="new-pwd-input" class="text-input" type="password" minlength="4" required />
+      </div>
+
+      <div class="modal-actions">
+        <button id="cancel-pwd-btn" class="ghost-btn" type="button">取消</button>
+        <button class="primary-btn" type="submit">保存新密码</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="./src/admin.js"></script>
+</body>
+</html>

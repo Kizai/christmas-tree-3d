@@ -1,0 +1,15 @@
+{
+  "name": "christmas-tree-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D Pink Romantic Gesture Christmas Tree with Customizable Photos & Greeting Card",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.18",
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,542 @@
+:root {
+  --bg-night: #020106;
+  --pink-primary: #ff7eb9;
+  --pink-soft: #ffc2df;
+  --pink-glow: rgba(255, 118, 184, 0.36);
+  --glass-bg: rgba(18, 8, 18, 0.68);
+  --glass-border: rgba(255, 182, 219, 0.24);
+  --text-main: #fff5fa;
+  --text-muted: rgba(255, 228, 242, 0.68);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-night);
+  color: var(--text-main);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#boot-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at center, #130511 0%, #020106 75%);
+  transition: opacity 0.5s ease;
+}
+
+#boot-mask.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-heart {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 140, 198, 0.28);
+  border-top-color: var(--pink-primary);
+  animation: spin 0.9s linear infinite;
+}
+
+.boot-label {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--pink-soft);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================= 1. 左上角 noel.js 代码框 ================= */
+#code-panel {
+  position: fixed;
+  top: 28px;
+  left: 32px;
+  z-index: 10;
+  width: min(320px, 44vw);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.code-header {
+  font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  color: rgba(255, 240, 248, 0.88);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 210, 232, 0.22);
+  letter-spacing: 0.4px;
+}
+
+#code-body {
+  font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: rgba(242, 232, 239, 0.86);
+  text-shadow: 0 0 10px rgba(255, 126, 185, 0.2);
+}
+
+.code-row {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+}
+
+.code-ln {
+  width: 22px;
+  flex-shrink: 0;
+  color: rgba(255, 196, 224, 0.34);
+  font-size: 11px;
+  text-align: right;
+  margin-right: 12px;
+}
+
+.tok-comment {
+  color: rgba(255, 192, 220, 0.45);
+}
+
+.tok-kw {
+  color: #ff8dc6;
+}
+
+.tok-id {
+  color: #ffd9ec;
+}
+
+.tok-str {
+  color: #ffc2e2;
+}
+
+.code-caret {
+  display: inline-block;
+  width: 6px;
+  height: 13px;
+  margin-left: 2px;
+  background: #ff9ed2;
+  vertical-align: -2px;
+  animation: blink 0.7s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ================= 2. 右侧定制手写风贺卡 ================= */
+#greeting-panel {
+  position: fixed;
+  right: max(5.5vw, 40px);
+  top: 50%;
+  transform: translateY(-52%);
+  z-index: 10;
+  width: min(410px, 42vw);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+#greeting-panel.visible {
+  opacity: 1;
+}
+
+#greeting-panel.dimmed {
+  opacity: 0.10;
+}
+
+#greeting-headline {
+  font-family: "Snell Roundhand", "Apple Chancery", "Brush Script MT", "Times New Roman", cursive, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(34px, 3.8vw, 54px);
+  color: #fff5fb;
+  text-shadow:
+    0 0 18px rgba(255, 140, 198, 0.55),
+    0 0 36px rgba(255, 92, 168, 0.25);
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+}
+
+#greeting-recipient {
+  font-family: "Songti SC", "STSong", "Kaiti SC", "STKaiti", "Noto Serif SC", serif;
+  font-size: clamp(19px, 1.8vw, 25px);
+  font-weight: 600;
+  color: #ffeaf4;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+  text-shadow: 0 0 14px rgba(255, 130, 192, 0.38);
+}
+
+#greeting-lines {
+  font-family: "Kaiti SC", "STKaiti", "Songti SC", "STSong", "PingFang SC", serif;
+  font-size: clamp(15px, 1.35vw, 19.5px);
+  line-height: 1.95;
+  color: rgba(255, 240, 248, 0.92);
+  letter-spacing: 1.4px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+#greeting-lines p {
+  margin-bottom: 4px;
+}
+
+/* ================= 3. 双面拍立得顶部翻面胶囊 ================= */
+#focused-photo-badge {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px 7px 18px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 13px;
+  color: #ffe8f4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.badge-pill-btn {
+  appearance: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 188, 222, 0.5);
+  background: linear-gradient(135deg, rgba(255, 118, 184, 0.48), rgba(206, 62, 136, 0.48));
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.badge-pill-btn:hover {
+  filter: brightness(1.12);
+  transform: scale(1.03);
+}
+
+/* ================= 4. 树梢许愿星心愿卡片 & 许愿发射弹窗 ================= */
+.wish-popover {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  width: min(360px, 88vw);
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(26, 11, 26, 0.88);
+  border: 1px solid rgba(255, 218, 138, 0.45);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 210, 110, 0.18);
+}
+
+.wish-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffe69e;
+  margin-bottom: 8px;
+}
+
+.wish-popover-head button {
+  background: none;
+  border: none;
+  color: rgba(255, 232, 242, 0.65);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#wish-popover-content {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #fff6fa;
+}
+
+.wish-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 1, 8, 0.72);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wish-modal-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background: rgba(26, 12, 28, 0.92);
+  border: 1px solid rgba(255, 182, 219, 0.35);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+}
+
+.wish-modal-card h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+  color: #ffeaf4;
+}
+
+.wish-modal-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.wish-input,
+.wish-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 182, 219, 0.25);
+  background: rgba(8, 3, 12, 0.65);
+  color: #fff;
+  font-size: 13.5px;
+  font-family: inherit;
+  user-select: text;
+}
+
+.wish-input:focus,
+.wish-textarea:focus {
+  outline: none;
+  border-color: var(--pink-primary);
+}
+
+.wish-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ================= 5. 右上角摄像头后台容器（默认完全隐藏，按 D 可调试） ================= */
+#webcam-card {
+  position: fixed;
+  top: 22px;
+  right: 24px;
+  z-index: 15;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.show-debug-metrics #webcam-card {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  opacity: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+}
+
+.webcam-preview-box {
+  position: relative;
+  width: 58px;
+  height: 44px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(255, 160, 210, 0.08);
+  border: 1px solid rgba(255, 182, 219, 0.25);
+  display: none;
+}
+
+#webcam-card[data-state="active"] .webcam-preview-box {
+  display: block;
+}
+
+#webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+#webcam-landmarks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.status-dot-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6bffb8;
+}
+
+#gesture-metrics {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ================= 6. 底部多模态交互栏 ================= */
+#bottom-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52);
+  transition: opacity 0.35s ease;
+}
+
+.dock-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 190, 222, 0.22);
+  background: rgba(255, 138, 196, 0.09);
+  color: #fff0f7;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12.2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dock-btn:hover {
+  background: rgba(255, 126, 185, 0.26);
+  border-color: rgba(255, 190, 222, 0.55);
+  transform: translateY(-1px);
+}
+
+.dock-btn.active {
+  background: linear-gradient(135deg, rgba(255, 108, 178, 0.62), rgba(219, 68, 145, 0.62));
+  border-color: #ffb8dc;
+  box-shadow: 0 0 16px var(--pink-glow);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 196, 224, 0.2);
+  margin: 0 1px;
+}
+
+#visitor-photo-input {
+  display: none;
+}
+
+body.clean-capture-mode #webcam-card,
+body.clean-capture-mode #bottom-bar,
+body.clean-capture-mode #focused-photo-badge,
+body.clean-capture-mode #wish-popover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  #code-panel {
+    top: 16px;
+    left: 16px;
+    width: 62vw;
+    transform: scale(0.85);
+    transform-origin: top left;
+  }
+
+  #greeting-panel {
+    right: 18px;
+    left: 18px;
+    top: auto;
+    bottom: 98px;
+    transform: none;
+    width: auto;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(8, 2, 10, 0) 0%, rgba(8, 2, 10, 0.72) 40%);
+    padding: 12px 10px;
+    border-radius: 16px;
+  }
+
+  #bottom-bar {
+    flex-wrap: wrap;
+    width: calc(100vw - 20px);
+    bottom: 12px;
+    border-radius: 20px;
+    padding: 7px 8px;
+    gap: 5px;
+  }
+
+  .dock-btn {
+    padding: 6px 9px;
+    font-size: 11.2px;
+  }
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas · 专属浪漫 3D 手势圣诞树</title>
+  <meta name="description" content="握拳聚合成 3D 粒子圣诞树，比耶化作巨型跳动爱心星环，捏合放大双面拍立得，许愿化作流星挂上树梢。" />
+  <meta name="theme-color" content="#020106" />
+  <link rel="stylesheet" href="./styles/main.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three/build/three.module.min.js",
+        "three/addons/": "./assets/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="boot-mask">
+    <div class="boot-heart"></div>
+    <div class="boot-label">正在点亮星尘与圣诞树…</div>
+  </div>
+
+  <!-- Three.js 3D 粒子主画布 -->
+  <div id="canvas-container"></div>
+
+  <!-- 左上角 noel.js 代码动画窗 -->
+  <aside id="code-panel" aria-hidden="true">
+    <div class="code-header">noel.js</div>
+    <div id="code-body"></div>
+  </aside>
+
+  <!-- 右侧定制收件人称呼与打字机祝福语 -->
+  <section id="greeting-panel" aria-live="polite">
+    <h1 id="greeting-headline"></h1>
+    <div id="greeting-recipient"></div>
+    <div id="greeting-lines"></div>
+  </section>
+
+  <!-- 捏合查看双面拍立得时的顶部交互胶囊 -->
+  <div id="focused-photo-badge" hidden>
+    <span id="focused-photo-title">📸 专属合照</span>
+    <button id="flip-card-btn" class="badge-pill-btn" type="button">↻ 翻面看悄悄话 (F)</button>
+  </div>
+
+  <!-- 点击树梢金色许愿星时弹出的心愿签卡片 -->
+  <div id="wish-popover" class="wish-popover" hidden>
+    <div class="wish-popover-head">
+      <span id="wish-popover-author">🌠 星辰心愿</span>
+      <button id="wish-popover-close" type="button">✕</button>
+    </div>
+    <p id="wish-popover-content"></p>
+  </div>
+
+  <!-- 许愿流星弹窗 -->
+  <div id="wish-modal" class="wish-modal-mask" hidden>
+    <form id="wish-form" class="wish-modal-card">
+      <h3>🌠 许下圣诞心愿 · 化作流星挂上树</h3>
+      <p class="wish-modal-desc">写下一句祝福或悄悄回信，它会化作一颗金色流星飞上这棵圣诞树永久点亮 ✨</p>
+      <input
+        id="wish-author-input"
+        class="wish-input"
+        type="text"
+        maxlength="24"
+        placeholder="你的署名 / 昵称（例如：小美）"
+      />
+      <textarea
+        id="wish-content-input"
+        class="wish-textarea"
+        rows="3"
+        maxlength="140"
+        placeholder="写下你的圣诞愿望或想对 TA 说的话…"
+        required
+      ></textarea>
+      <div class="wish-modal-actions">
+        <button id="wish-cancel-btn" class="dock-btn" type="button">取消</button>
+        <button id="wish-submit-btn" class="dock-btn active" type="submit">✨ 发射许愿流星</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 后台静默手势取流容器（默认完全隐藏，按 D 可调试查看） -->
+  <div id="webcam-card" data-state="loading">
+    <div class="webcam-preview-box">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="webcam-landmarks" width="116" height="88"></canvas>
+    </div>
+    <div class="webcam-info">
+      <div class="status-dot-row">
+        <span class="status-dot"></span>
+        <span id="gesture-status-text">正在初始化手势…</span>
+      </div>
+      <div id="gesture-metrics">—</div>
+    </div>
+  </div>
+
+  <!-- 底部多模态交互栏（按 H 键可一键隐藏方便纯净观赏/录屏） -->
+  <nav id="bottom-bar">
+    <button class="dock-btn" id="skip-intro-btn" type="button">⏩ 跳过开场</button>
+
+    <div id="action-dock" style="display: contents">
+      <button class="dock-btn active" type="button" data-gesture-btn="FIST" title="握拳手势 / 快捷键 T">
+        ✊ 握拳聚树
+      </button>
+      <button class="dock-btn" type="button" data-gesture-btn="OPEN_PALM" title="张开五指 / 快捷键 S">
+        🖐️ 张手星云
+      </button>
+      <button class="dock-btn" type="button" data-gesture-btn="PINCH" title="拇指食指捏合 / 快捷键 P">
+        🤏 捏合合照
+      </button>
+      <button class="dock-btn" type="button" data-gesture-btn="HEART" title="比耶✌️或双手比心🫶 / 快捷键 L">
+        💖 爱心星环
+      </button>
+    </div>
+
+    <span class="dock-divider"></span>
+
+    <button class="dock-btn" id="open-wish-btn" type="button" title="写下心愿化作流星挂上树梢">
+      🌠 许愿挂树
+    </button>
+
+    <button class="dock-btn" id="theme-cycle-btn" type="button" title="切换高定光影色盘">
+      🌸 樱花初雪
+    </button>
+
+    <label class="dock-btn" id="visitor-upload-label" title="临时换自己的照片试玩">
+      🖼️ 换图
+      <input type="file" id="visitor-photo-input" multiple accept="image/*" />
+    </label>
+
+    <button class="dock-btn" id="music-toggle-btn" type="button">🎵 Last Christmas</button>
+    <button class="dock-btn" id="clean-view-btn" type="button" title="快捷键 H 纯净画面">
+      🎥 纯净(H)
+    </button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
